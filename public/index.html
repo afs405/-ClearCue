@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClearCue · Document reader</title>
+<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body>
+<header><nav>
+<a href="/" class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#116455"/><path d="M11 11h18M11 19h13M11 27h7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="27" cy="27" r="4" fill="#ffbd62"/></svg>ClearCue</a>
+<button id="mode"><i data-i="shield"></i><span>Local mode</span></button>
+<button id="readset" aria-label="Reading settings"><strong>Aa</strong><span>Reading settings</span></button>
+</nav></header>
+<main>
+<section id="start">
+<div class="hero">
+<div><h1>Make sense of<br><em>your documents.</em></h1>
+<p>Get a plain English summary, key dates and<br class="wide"> a clear list of what to do next.</p></div>
+<img src="flight.svg" alt="">
+</div>
+<div class="card" id="editor">
+<div class="tabs">
+<button id="paste" aria-pressed="true"><i data-i="text"></i>Paste text</button>
+<button id="upload" aria-pressed="false"><i data-i="upload"></i>Upload file</button>
+<button id="sample"><i data-i="book"></i>Try a sample</button>
+</div>
+<div id="inputarea">
+<textarea aria-label="Document text" maxlength="100000" id="source" placeholder="Paste a letter, email or document here…"></textarea>
+<button hidden id="drop"><i data-i="upload"></i><b>Choose a file or drop it here</b>PDF or TXT · Up to 10 MB</button>
+<input hidden type="file" id="file" accept=".txt,.pdf">
+</div>
+<div class="foot"><small id="count">0 words</small><button hidden id="clear">Clear</button><button class="primary" id="go">Simplify document<i data-i="arrow"></i></button></div>
+</div>
+</section>
+<section hidden id="results">
+<div class="bar"><button id="back">← Edit document</button><button id="listen"><i data-i="sound"></i>Read aloud</button><button id="save"><i data-i="down"></i>Save notes</button></div>
+<h2>Your document, simplified</h2>
+<p id="method"></p>
+<div id="report"></div>
+<form id="ask" class="card"><h3>Ask about this document</h3><div class="askrow"><input required id="question" aria-label="Question" placeholder="When do I need to pay?" maxlength="500"><button class="primary">Ask<i data-i="arrow"></i></button></div><p id="answer" aria-live="polite"></p></form>
+<details class="card"><summary>Original document</summary><p id="original"></p></details>
+</section>
+<p id="notice" role="status"></p>
+<p class="privacy"><i data-i="lock"></i><span id="privacy">Your document stays on this computer in local mode.</span></p>
+</main>
+<dialog id="settings"><button class="close" aria-label="Close">×</button><h3>Reading settings</h3>
+<label>Text size<select id="size"><option value="1">Standard</option><option value="1.15">Large</option><option value="1.3">Extra large</option></select></label>
+<label><input type="checkbox" id="spacing"> Extra letter and line spacing</label>
+<label><input type="checkbox" id="contrast"> High contrast</label>
+</dialog>
+<dialog id="modes"><button class="close" aria-label="Close">×</button><h3>Document processing</h3><p>Local mode uses rules to pick out important sentences. It works offline. No document history is saved.</p>
+<p>AI mode sends your document and questions to OpenAI for a plain English rewrite and answers. API charges may apply. Only send information you have permission to share.</p>
+<label><input type="checkbox" disabled id="ai"> Use OpenAI for this session</label><p id="key">To enable AI, set OPENAI_API_KEY before starting the app.</p></dialog>
+</body></html>
