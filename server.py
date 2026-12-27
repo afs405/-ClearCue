@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 import engine
+import model
 
 
 PUBLIC = Path(__file__).resolve().parent / "public"
@@ -37,6 +38,7 @@ def extract_pdf(data):
         if len(pdf.pages) > 100:
             raise Problem("Please choose a PDF with 100 pages or fewer.", 413)
         parts = []
+        blank_pages = 0
         count = 0
         for page in pdf.pages:
             part = (page.extract_text() or "").strip()
@@ -48,8 +50,13 @@ def extract_pdf(data):
                 if count > MAX_TEXT:
                     raise Problem("Please paste a shorter section (up to 100,000 characters).", 413)
                 parts.append(part)
+            else:
+                blank_pages += 1
         if not parts:
             raise Problem("No readable text found. Scanned pages need text recognition (OCR) first.")
+        if blank_pages:
+            parts.insert(0, f"[{blank_pages} of {len(pdf.pages)} pages had no readable text. "
+                            "Check the original for images or missing details.]")
         return re.sub(r"(?<=[,;])\n\n(?=[a-z])", " ", "\n\n".join(parts))
     except Problem:
         raise
@@ -85,13 +92,12 @@ def process(path, data):
     if payload.get("useAI") is True:
         if not ai_enabled():
             raise Problem("AI is not configured. Switch to local mode.", 503)
-        import model
         provider = model
     try:
         if question:
             return {"answer": provider.answer(text, question)}
         return provider.analyze(text)
-    except RuntimeError as exc:
+    except model.ModelError as exc:
         if provider is not engine:
             # model.py uses sanitised, actionable messages, never the HTTP body.
             raise Problem(str(exc), 502) from None
@@ -118,6 +124,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; frame-ancestors 'none'; object-src 'none'; "
+                         "base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'")
         self.end_headers()
         self.wfile.write(body)
 
@@ -139,7 +148,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise Problem("Nothing was submitted.")
             if length > (MAX_PDF if path == "/api/extract" else 2_000_000):
                 raise Problem("Choose a PDF of 10 MB or less, or paste a shorter passage.", 413)
-            return self.reply(200, process(path, self.rfile.read(length)))
+            data = self.rfile.read(length)
+            if len(data) != length:
+                raise Problem("The upload was incomplete. Try selecting your file again.")
+            return self.reply(200, process(path, data))
         if path == "/api/status":
             return self.reply(200, {"ai": ai_enabled()})
         file = (PUBLIC / (unquote(path).lstrip("/") or "index.html")).resolve()
