@@ -1,24 +1,91 @@
-# ClearCue
+<p align="center"><img src="public/logo.svg" width="72" alt=""></p>
+<h1 align="center">ClearCue</h1>
+<p align="center">Find the deadline, the amount and the next step in a complicated letter.</p>
+<p align="center"><a href="https://afs405.github.io/-ClearCue/"><strong>Try the live reader</strong></a> · <a href="https://github.com/afs405/-ClearCue/archive/refs/heads/main.zip">Download for desktop</a> · <a href="ROADMAP.md">Roadmap</a></p>
 
-A private-by-default English document reader. Paste text or load a PDF or TXT file. Try the sample, select Simplify document, then ask when payment is due. Save notes downloads a plain text file. The speaker uses installed English voices where available.
+![ClearCue in light mode with text entry, file upload and reading controls](docs/reader.png)
 
-## Windows
-Extract the whole ZIP. Double-click Start ClearCue.cmd. Keep the console open until you finish. Close it to stop the server.
+## Try it in a minute
 
-## Other devices or manual start
-Use Python 3.10 or later. From the project folder run
+1. Open the [browser demo](https://afs405.github.io/-ClearCue/) and choose **Try a sample → Parking permit renewal**.
+2. Select **Simplify document** and then **Compare with original**.
+3. Ask **When do I pay?** Check the answer against the letter. The payment deadline is 20 September, ten days before the permit expires.
 
-    python -m pip install -r requirements.txt
-    python launch.py
+| Original wording | ClearCue in local mode |
+| --- | --- |
+| You are required to remit payment of £45 no later than 20 September 2027 to renew your permit. | You must pay £45 by 20 September 2027 to renew your permit. |
+| Please arrive 15 minutes prior to your appointment. | Please arrive 15 minutes before your appointment. |
+| We are writing to inform you that your refund of £68 has been approved. | Your refund of £68 has been approved. |
 
-The pypdf dependency is only needed for PDFs. Use text-based, unlocked PDFs of up to 100 pages, 10 MB and 100,000 characters. Scans need text recognition first. Check extracted text before continuing.
+![Dark mode showing the fictional permit letter alongside the summary and actions](docs/compare.png)
 
-## Optional AI
-Local mode uses sentence matching, vocabulary replacements and a glossary. It can miss details, particularly in contracts. Always check the original. There is no account or document database.
+## Pick a reading mode
 
-For generative summaries and Q&A set OPENAI_API_KEY in the environment before starting the app. Never commit a key to Git. OPENAI_MODEL optionally overrides gpt-4.1-mini. Click Local mode, read the notice and enable OpenAI. Each summary and question sends the document text to OpenAI. Usage may cost money. Keep confidential documents local. Switching modes affects future requests. Return to Edit document to regenerate a summary.
+| | Browser demo | Desktop local | Desktop AI |
+| --- | --- | --- | --- |
+| Paste text or open TXT | Yes | Yes | Yes |
+| Read text-based PDFs | — | Yes | Yes |
+| How it works | Rules in JavaScript | Rules in Python | OpenAI Responses API |
+| Questions | Matching passages | Matching passages | Generated answers |
+| API key | No | No | Required |
+
+All modes offer light and dark themes, high contrast, three text sizes, extra spacing and downloadable notes. Read aloud uses a local English voice when the device provides one. The comparison view stacks on small screens.
+
+**Check important details.** The local reader selects sentences and replaces common formal phrases. It can miss exceptions or flag irrelevant passages. AI can also make mistakes. Use the original document to confirm deadlines and obligations.
+
+## Run on your computer
+
+Download and extract the [ZIP](https://github.com/afs405/-ClearCue/archive/refs/heads/main.zip). Use Python 3.10 or newer. Open a terminal in the extracted folder.
+
+~~~sh
+python -m pip install -r requirements.txt
+python launch.py
+~~~
+
+On Windows, you can also double-click **Start ClearCue.cmd**. Keep its window open while you read. Close the window to stop the local server. On macOS or Linux, use python3 if needed.
+
+The desktop app accepts up to 100,000 characters. Files must be 10 MB or smaller. Use unlocked PDFs with up to 100 pages. Scanned images need text recognition first. Review the extracted text, especially for pages with columns, tables or images.
+
+### Optional AI
+
+Run **Start with AI.cmd** on Windows or use the command below. Enter your own API key at the hidden prompt. You can leave it blank to stay local.
+
+~~~sh
+python launch.py --ai
+~~~
+
+Click **Local mode** and enable **Use OpenAI for this session**. Try a fictional sample first. Turn AI off from the same menu. Existing summaries do not change until you run them again.
+
+The server also accepts OPENAI_API_KEY from the environment. OPENAI_MODEL overrides the default gpt-4.1-mini. Choose a model that supports structured outputs. API charges may apply. Never put keys in browser code or commit them to Git.
+
+### Privacy
+
+The demo processes documents in the browser. Desktop local mode sends text only to the loopback server on your computer. ClearCue saves reading preferences in the browser and does not keep a document history. Notes you download remain on your device.
+
+In AI mode the app sends the extracted text to OpenAI for each summary and again with each question. Requests set store to false. This does not guarantee zero provider retention. Only use documents you have permission to share. Keep the local server off public networks.
 
 ## Development
-Run python -m unittest to test the offline engine. Run python server.py --port 8792 for a fixed local address. Keep this server on your own computer. It is not intended for public hosting.
 
-The app uses Python, browser JavaScript and CSS. server.py handles local requests, engine.py extracts key sentences and model.py provides optional model calls. No documents or credentials belong in the repository.
+The interface uses HTML, CSS and browser JavaScript. The desktop server uses Python and pypdf. No front-end build dependencies are required.
+
+| File | Responsibility |
+| --- | --- |
+| [public/app.js](public/app.js) | Input, comparison, speech and notes |
+| [public/offline.js](public/offline.js) and [engine.py](engine.py) | Browser and desktop sentence selection |
+| [server.py](server.py) | Loopback API, validation and PDF extraction |
+| [model.py](model.py) | Optional structured AI requests |
+| [build_demo.py](build_demo.py) | Generates the Pages entry point from the shared HTML |
+
+After editing public/index.html, run python build_demo.py. Open the generated index.html to preview the static demo. Run the checks with Python and Node.js 22.
+
+~~~sh
+python -m unittest -v
+python build_demo.py --check
+node test_offline.cjs
+~~~
+
+[GitHub Actions](https://github.com/afs405/-ClearCue/actions/workflows/checks.yml) runs these checks on pushes and pull requests. The AI tests simulate responses and require no API key.
+
+Found a problem? [Open an issue](https://github.com/afs405/-ClearCue/issues/new) with a fictional example, expected result, actual result and browser version. Leave out personal documents, names, addresses and API keys.
+
+Built by [Ahmad Faisal Saqib](https://afs405.github.io/afs/).
