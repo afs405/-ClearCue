@@ -1,0 +1,29 @@
+/* Options apply to reading surfaces without changing navigation geometry. */
+body[data-font="wide"] { --reading-font:Verdana, sans-serif }
+body[data-font="serif"] { --reading-font:Georgia, serif }
+body[data-font="mono"] { --reading-font:Consolas, monospace }
+#source,#report,#question,#readerLine,#verbatim,#answer,#original {font-family:var(--reading-font,inherit)}
+body[data-tint="cream"]:not(.high) {--paper:#fff2d2;--surface:#fff8e5;--tint:#faedcb}
+body[data-tint="blue"]:not(.high) {--paper:#e2effb;--surface:#f1f8ff;--tint:#d5eafb}
+body[data-tint="green"]:not(.high) {--paper:#dff1e3;--surface:#f0faee;--tint:#d6f1df}
+body.dark[data-tint="cream"]:not(.high) {--paper:#241f18;--surface:#342e22;--tint:#423927}
+body.dark[data-tint="blue"]:not(.high) {--paper:#101e30;--surface:#182c42;--tint:#21394f}
+body.dark[data-tint="green"]:not(.high) {--paper:#102418;--surface:#143523;--tint:#21462e}
+#settings{max-height:90dvh;overflow:auto}
+#settings label{margin:14px 0}
+#settings label:has(select){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#settings select{margin:0;min-width:46%;min-height:40px;max-width:100%}
+#rulerHelp,#readerMessage{color:var(--muted);font-size:calc(15px * var(--scale))}
+#readerMessage:empty{display:none}
+#readerGuide{position:fixed;inset-inline:0;height:calc(37px * var(--scale));transform:translateY(-50%);pointer-events:none;z-index:40;background:#ffcc401c;border-block:2px solid var(--focus)}
+#wordFocus,#compare{display:inline-flex;vertical-align:middle;padding:10px 0;margin-right:18px;text-decoration:underline;text-underline-offset:4px}
+#readerPlayer{position:fixed;inset:auto 4% 16px;inset-block-end:calc(16px + env(safe-area-inset-bottom));max-width:850px;margin:auto;z-index:45;display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface);border:2px solid var(--accent);border-radius:14px;box-shadow:0 8px 40px #0003}
+#readerLine{position:relative;flex:1;min-width:0;max-height:28dvh;overflow:auto;overflow-wrap:anywhere;font-size:calc(20px * var(--scale));line-height:var(--lh)}
+#readerLine mark{background:#ffd76a;color:#112821;outline:1px solid currentColor;border-radius:3px}
+#readerStop{background:var(--accent);color:var(--on-accent);min-height:44px}
+body.reader-active{padding-bottom:calc(28dvh + 84px)}
+@media(max-width:480px){
+  #settings{padding:18px}
+  #readerPlayer{padding:12px;gap:8px}
+  #readerLine{font-size:calc(17px * var(--scale))}
+}

@@ -19,3 +19,5 @@ jobs:
       - run: python build_demo.py --check
       - run: node test_offline.cjs
       - run: node --check public/app.js && node --check public/theme.js
+      - run: node test_install.cjs
+      - run: for f in public/*.js sw.js; do node --check "$f"; done

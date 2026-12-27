@@ -1,0 +1,7 @@
+.install-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin:12px auto 0}
+#install{min-height:44px;border:1px solid var(--border);font-size:calc(14px * var(--scale))}
+#offline-status{font-size:calc(14px * var(--scale));line-height:var(--lh);color:var(--muted)}
+#offline-status[data-ready]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:7px}
+#install-help ol{padding-left:1.4em;font-size:calc(17px * var(--scale));line-height:var(--lh)}
+#install-help li{padding-bottom:8px}
+#install-help p{color:var(--muted)}

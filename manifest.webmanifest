@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "ClearCue - Plain English reader",
+  "short_name": "ClearCue",
+  "description": "Read letters and PDFs, scan printed text and find dates, payments and next steps on your device.",
+  "lang": "en-GB",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf9f3",
+  "theme_color": "#0c6453",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {"src": "public/icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any"},
+    {"src": "public/icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any"},
+    {"src": "public/icons/maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
+  ]
+}
+

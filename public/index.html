@@ -6,8 +6,10 @@
 <meta name="description" content="Read complex letters in plain English. Find key dates, payments and next steps, then check them against the original.">
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="compare.css"><script src="offline.js" defer></script>
-<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+<link rel="stylesheet" href="style.css"><script src="scanner.js" defer></script><script src="app.js" defer></script>
 <script src="theme.js" defer></script>
+<link rel="stylesheet" href="reading.css"><script src="reading.js" defer></script>
+<link rel="stylesheet" href="camera.css"><script src="camera.js" defer></script>
 </head>
 <body>
 <header><nav>
@@ -27,13 +29,15 @@
 <div class="tabs">
 <button id="paste" aria-pressed="true"><i data-i="text"></i>Paste text</button>
 <button id="upload" aria-pressed="false"><i data-i="upload"></i>Upload file</button>
+<button id="scan"><i data-i="camera"></i>Scan</button>
 <button id="sample"><i data-i="book"></i>Try a sample</button>
 </div>
 <div id="inputarea">
 <textarea spellcheck="false" autocomplete="off" aria-label="Document text" maxlength="100000" id="source" placeholder="Paste a letter, email or document here…"></textarea>
-<button hidden id="drop"><i data-i="upload"></i><b>Choose a file or drop it here</b>PDF or TXT · Up to 10 MB</button>
-<input hidden type="file" id="file" accept=".txt,.pdf">
+<button hidden id="drop"><i data-i="upload"></i><b>Choose a file or drop it here</b>PDF, TXT, JPG or PNG · Up to 10 MB</button>
+<input hidden type="file" id="file" accept=".txt,.pdf,.jpg,.jpeg,.png">
 </div>
+<p hidden id="proof" role="status">Check the extracted text, especially dates and amounts, before simplifying.</p>
 <div class="foot"><small id="count">0 words</small><button hidden id="clear">Clear</button><button class="primary" id="go">Simplify document<i data-i="arrow"></i></button></div>
 </div>
 </section>
@@ -51,6 +55,20 @@
 <p id="notice" role="status"></p>
 <p class="privacy"><i data-i="lock"></i><span id="privacy">Your document stays on this computer in local mode.</span></p>
 </main>
+<dialog id="camera" aria-labelledby="cameraTitle">
+<button class="close" aria-label="Close camera">×</button>
+<h3 id="cameraTitle">Scan a page</h3>
+<p id="camHelp" role="status">Place the page in good light and keep all four corners in view.</p>
+<video id="live" muted playsinline autoplay hidden></video>
+<canvas id="still" hidden aria-label="Captured page"></canvas>
+<div class="camTools">
+<button id="choosePhoto">Choose a photo</button>
+<input type="file" hidden id="photo" accept="image/png,image/jpeg">
+<input type="file" hidden id="phone" capture="environment" accept="image/*">
+<button id="retake" hidden>Retake</button>
+<button id="snap" class="primary">Open camera</button>
+<button id="usePhoto" class="primary" hidden>Read page</button>
+</div></dialog>
 <dialog id="examples" aria-label="Sample letters"><button class="close" aria-label="Close">×</button>
 <h3>Try a sample</h3><p>Choose a fictional letter to see how ClearCue works.</p>
 <button data-example="0">Parking permit renewal</button>

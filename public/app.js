@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
 const icons={
+ camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
  shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6',
  lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
  text:'M5 3h14v18H5z M9 8h6M9 12h6M9 16h4',
@@ -25,7 +26,7 @@ async function run(fn,where=$('notice')){
 }
 async function api(route,body){
  if(demo){
-  if(route==='extract')throw Error('For PDFs, download ClearCue. You can also paste the text here.');
+
   if(!window.ClearCueOffline)throw Error('The reader has not loaded. Please refresh this page.');
   if(route==='ask')return {answer:ClearCueOffline.answer(body.text,body.question)};
   return ClearCueOffline.analyze(body.text);
@@ -43,11 +44,11 @@ function count(){
  let n=src.value.trim().split(/\s+/).filter(Boolean).length;
  $('count').textContent=n+' word'+(n===1?'':'s');$('clear').hidden=!src.value;notice('');
 }
-function fill(value){
+function fill(value,check=false){
  if(!value.trim())throw Error('No readable text found.');
  if(value.length>100000)throw Error('Choose a document under 100,000 characters.');
  if(src.value.trim()&&!confirm('Replace the text in the editor?'))return;
- tab(false);src.value=value;count();src.scrollTop=0;
+ $('proof').hidden=!check;tab(false);src.value=value;count();src.scrollTop=0;
 }
 $('paste').onclick=()=>{tab(false);src.focus()};
 $('upload').onclick=()=>tab(true);
@@ -70,15 +71,22 @@ function compare(show){
 $('compare').onclick=()=>compare($('before').hidden);
 
 src.oninput=count;
-$('clear').onclick=()=>{src.value='';count();src.focus()};
+$('clear').onclick=()=>{src.value='';$('proof').hidden=true;count();src.focus()};
 $('drop').onclick=()=>$('file').click();
 function loadFile(file){
  if(!file)return;
  run(async()=>{
  if(file.size>10485760)throw Error('Choose a file under 10 MB.');
- if(/\.pdf$/i.test(file.name))fill((await api('extract',file)).text);
- else if(/\.txt$/i.test(file.name))fill(await file.text());
- else throw Error('Choose a PDF or TXT file.');
+ if(/\.txt$/i.test(file.name))fill(await file.text());
+ else if(/\.(pdf|png|jpe?g)$/i.test(file.name)||['image/jpeg','image/png','application/pdf'].includes(file.type)){
+   if(!window.ClearCueScan)throw Error('The scanner could not load. Refresh the reader or paste the text.');
+   try{
+     fill(await ClearCueScan.read(file,notice),true);
+   }catch(err){
+     if(!demo && /\.pdf$/i.test(file.name))fill((await api('extract',file)).text,true);
+     else throw err;
+   }
+ }else throw Error('Choose a PDF, TXT, JPG or PNG file.');
  });
 }
 $('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
@@ -127,23 +135,8 @@ $('save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([notes()],{type:'text/plain'}));
  a.download='ClearCue-notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
-let reading=false;
-const speech=window.speechSynthesis,listen=$('listen'),label=listen.innerHTML;
-function stopReading(){reading=false;speech?.cancel();listen.innerHTML=label}
-listen.onclick=()=>{
- if(reading)return stopReading();
- const voices=speech?.getVoices().filter(v=>v.localService&&v.lang.startsWith('en'));
- if(!voices?.length){alert('No local English voice found. Install a voice in your device settings or try another browser.');return}
- reading=true;listen.textContent='Stop reading';
- const parts=notes().match(/.{1,180}(?:\s|$)|.{1,180}/g)||[];
- function next(){
- if(!reading||!parts.length)return stopReading();
- const u=new SpeechSynthesisUtterance(parts.shift());u.voice=voices.find(v=>v.lang==='en-GB')||voices[0];u.rate=.92;
- u.onend=next;u.onerror=stopReading;speech.speak(u)
- }
- next();
-};
-speech?.getVoices();window.onpagehide=stopReading;
+function stopReading(){window.ClearCueReading?.stop()}
+window.addEventListener('pagehide',stopReading);
 $('readset').onclick=()=>$('settings').showModal();
 $('mode').onclick=()=>$('modes').showModal();
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentNode.close());
@@ -155,14 +148,12 @@ $('ai').onchange=()=>{
  $('modes').close();
 };
 if(demo){
- $('drop').lastChild.textContent='TXT files · Up to 10 MB';
- $('file').accept='.txt';
- $('modes').querySelectorAll('p')[1].textContent='This demo reads pasted text and TXT files in your browser. Get the desktop version for PDFs and optional OpenAI processing.';
+ $('modes').querySelectorAll('p')[1].textContent='Read PDFs, text files and photos in your browser. Scans use English text recognition and can contain mistakes. No API key is needed.';
  $('ai').parentNode.hidden=true;
  $('key').replaceChildren();
  const link=add($('key'),'a','Download ClearCue');
  link.href='https://github.com/afs405/-ClearCue/archive/refs/heads/main.zip';
- $('privacy').textContent='This demo processes your text in your browser.';
+ $('privacy').textContent='Your documents are processed on this device.';
 }else fetch('/api/status').then(r=>r.json()).then(data=>{
  $('ai').disabled=!data.ai;$('key').hidden=data.ai;
 }).catch(()=>notice('Start the ClearCue server and refresh this page.'));
