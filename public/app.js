@@ -12,7 +12,8 @@ const icons={
 document.querySelectorAll('i[data-i]').forEach(el=>{
  el.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="'+icons[el.dataset.i]+'"/></svg>';
 });
-const sample=['Dear Alex,','Your annual parking permit expires on 30 September 2027.','Please pay £45 by 20 September 2027 to renew your permit. You must provide proof of address with your application.','If your payment is late, you may have to pay an additional fee of £10.','Kind regards,\nParking Services'].join('\n\n');
+const demo=document.documentElement.hasAttribute("data-demo");
+const sample=['Dear Alex,','Your annual parking permit expires on 30 September 2027.','You are required to remit payment of £45 no later than 20 September 2027 to renew your permit. You must provide proof of address with your application.','If your payment is late, you may have to pay an additional fee of £10.','Kind regards,\nParking Services'].join('\n\n');
 const src=$('source'), notice=t=>$('notice').textContent=t;
 let busy=false;
 async function run(fn,where=$('notice')){
@@ -23,6 +24,12 @@ async function run(fn,where=$('notice')){
  finally{busy=false;$('editor').inert=false;$('mode').disabled=false;$('ask').inert=false}
 }
 async function api(route,body){
+ if(demo){
+  if(route==='extract')throw Error('For PDFs, download ClearCue. You can also paste the text here.');
+  if(!window.ClearCueOffline)throw Error('The reader has not loaded. Please refresh this page.');
+  if(route==='ask')return {answer:ClearCueOffline.answer(body.text,body.question)};
+  return ClearCueOffline.analyze(body.text);
+ }
  const pdf=route==='extract';
  const r=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':pdf?'application/pdf':'application/json'},body:pdf?body:JSON.stringify(body)});
  const data=await r.json();if(!r.ok)throw Error(data.error);return data;
@@ -44,7 +51,24 @@ function fill(value){
 }
 $('paste').onclick=()=>{tab(false);src.focus()};
 $('upload').onclick=()=>tab(true);
-$('sample').onclick=()=>fill(sample);
+const examples=[
+ sample,
+ 'Dear Jordan,\n\nYour appointment is on 14 April 2027 at 10:30 am. Please arrive 15 minutes prior to your appointment. Bring your booking confirmation.\n\nIf you need to cancel, please contact us at least 24 hours in advance.',
+ 'Dear Sam,\n\nWe are writing to inform you that your refund of £68 has been approved. The money will reach your account within 5 working days. You do not need to apply again. Please contact us if the money has not arrived by 12 May 2027.'
+];
+$('sample').onclick=()=>$('examples').showModal();
+document.querySelectorAll('[data-example]').forEach(button=>button.onclick=()=>{
+ $('examples').close();fill(examples[Number(button.dataset.example)]);src.focus();
+});
+function compare(show){
+ $('before').hidden=!show;
+ $('compare').setAttribute('aria-pressed',String(show));
+ $('compare').textContent=show?'Show summary only':'Compare with original';
+ $('comparison').classList.toggle('split',show);
+ document.querySelector('#results details').hidden=show;
+}
+$('compare').onclick=()=>compare($('before').hidden);
+
 src.oninput=count;
 $('clear').onclick=()=>{src.value='';count();src.focus()};
 $('drop').onclick=()=>$('file').click();
@@ -75,11 +99,12 @@ function display(data,ai){
  section('Dates and time limits',data.dates);section('Money mentioned',data.money);
  section('Things to check',data.cautions);
  section('Words explained',data.glossary.map(g=>g.term+' — '+g.meaning));
- $('original').textContent=src.value;$('answer').textContent='';$('question').value='';
+ $('verbatim').textContent=src.value;compare(false);$('original').textContent=src.value;$('answer').textContent='';$('question').value='';
  $('method').textContent=(ai?'AI summary':'Local summary from selected sentences')+' · Check important details against the original.';
- $('results').hidden=false;$('start').hidden=true;window.scrollTo(0,0);
+ $('results').hidden=false;$('start').hidden=true;document.querySelector('#results h2').focus();window.scrollTo(0,0);
 }
 $('go').onclick=()=>run(async()=>{
+ if(demo && src.value.length>100000)throw Error('Please limit text to 100,000 characters.');
  if(!src.value.trim())throw Error('Paste text, upload a file or try the sample first.');
  const useAI=$('ai').checked;
  display(await api('analyze',{text:src.value,useAI}),useAI);
@@ -94,8 +119,8 @@ $('ask').onsubmit=e=>{
 $('back').onclick=()=>{
  if(busy)return;
  stopReading();$('start').hidden=false;$('results').hidden=true;
- for(const id of ['report','original','answer'])$(id).replaceChildren();
- $('question').value='';notice('');window.scrollTo(0,0);
+ for(const id of ['report','original','answer','verbatim'])$(id).replaceChildren();
+ $('question').value='';src.focus();notice('');window.scrollTo(0,0);
 };
 const notes=()=>[$('method').textContent,$('report').innerText,$('answer').innerText].join('\n\n');
 $('save').onclick=()=>{
@@ -122,9 +147,6 @@ speech?.getVoices();window.onpagehide=stopReading;
 $('readset').onclick=()=>$('settings').showModal();
 $('mode').onclick=()=>$('modes').showModal();
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentNode.close());
-$('size').onchange=e=>document.body.style.setProperty('--scale',e.target.value);
-$('spacing').onchange=e=>document.body.classList.toggle('spaced',e.target.checked);
-$('contrast').onchange=e=>document.body.classList.toggle('high',e.target.checked);
 $('ai').checked=false;
 $('ai').onchange=()=>{
  const ai=$('ai').checked;
@@ -132,6 +154,15 @@ $('ai').onchange=()=>{
  $('privacy').textContent=ai?'AI mode sends your text and questions to OpenAI.':'Your document stays on this computer in local mode.';
  $('modes').close();
 };
-fetch('/api/status').then(r=>r.json()).then(data=>{
+if(demo){
+ $('drop').lastChild.textContent='TXT files · Up to 10 MB';
+ $('file').accept='.txt';
+ $('modes').querySelectorAll('p')[1].textContent='This demo reads pasted text and TXT files in your browser. Get the desktop version for PDFs and optional OpenAI processing.';
+ $('ai').parentNode.hidden=true;
+ $('key').replaceChildren();
+ const link=add($('key'),'a','Download ClearCue');
+ link.href='https://github.com/afs405/-ClearCue/archive/refs/heads/main.zip';
+ $('privacy').textContent='This demo processes your text in your browser.';
+}else fetch('/api/status').then(r=>r.json()).then(data=>{
  $('ai').disabled=!data.ai;$('key').hidden=data.ai;
 }).catch(()=>notice('Start the ClearCue server and refresh this page.'));

@@ -1,0 +1,11 @@
+#examples button[data-example] {display:block;width:100%;text-align:left;border:1px solid var(--line);margin:10px 0}
+#compare {padding-left:0;text-decoration:underline;text-underline-offset:4px}
+#comparison.split {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+#comparison #before {position:sticky;top:18px;max-height:85vh;overflow:auto}
+#comparison li {overflow-wrap:anywhere}
+#verbatim {white-space:pre-wrap}
+#modes a {color:inherit}
+@media(max-width:740px){
+ #comparison.split{display:block}
+ #comparison #before{position:static;max-height:36vh}
+}

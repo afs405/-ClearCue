@@ -71,7 +71,7 @@ _PLAIN = {
     "please be advised that": "", "prior to": "before", "in order to": "to",
     "no later than": "by",
     "in the event that": "if", "at this point in time": "now",
-    "outstanding balance": "unpaid balance", "remit payment": "pay",
+    "outstanding balance": "unpaid balance", "remit payment of": "pay", "remit payment": "pay",
     "additional charges": "extra costs",
     "commence": "start", "utilise": "use", "assistance": "help",
 }

@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const {analyze, answer} = require('./public/offline.js');
+const sentence = 'You are required to remit payment of £45 no later than 20 September 2027.';
+const letter = sentence + ' A late fee of £10 may apply. Please send proof of address.';
+const result = analyze(letter);
+assert.equal(result.actions[0], 'You must pay £45 by 20 September 2027.');
+assert.equal(result.actions.length, 2);
+assert.deepEqual(result.money, ['£45','£10']);
+assert.deepEqual(result.dates, ['20 September 2027']);
+assert.deepEqual(result.cautions, ['A late fee of £10 may apply.']);
+assert.ok(answer(letter,'When must I pay?').includes(sentence));
+assert.match(answer(letter,'What does proof of address mean?'), /showing where you live/);
+assert.match(answer(letter,'Which train station?'), /couldn’t find/);
+assert.deepEqual(analyze('ten (10) days or fifteen (15) days').dates, ['ten (10) days','fifteen (15) days']);
+assert.deepEqual(analyze('Pay £1,024.15 by Friday. Pay £1,024.15 by Friday.').money, ['£1,024.15']);
+assert.equal(analyze('').summary, '');
+console.log('Offline reader checks passed');
