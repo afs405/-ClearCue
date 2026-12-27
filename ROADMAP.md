@@ -4,6 +4,9 @@ The main question is whether a reader can identify what they need to do and chec
 
 ## Available now
 
+- [x] Installable web app with an offline cache for the reader and local scanner.
+- [x] PDF import, camera capture and English text recognition on device.
+- [x] Reading ruler, font and tint selection, adjustable playback and silent highlighting.
 - [x] Browser demo with three fictional letters and no API key.
 - [x] Original and simplified text together, with a stacked view on phones.
 - [x] Dark mode, contrast, spacing, text size and local speech controls.
@@ -20,7 +23,7 @@ The main question is whether a reader can identify what they need to do and chec
 ## Later experiments
 
 - Compare browser and desktop results on the same collection of synthetic letters.
-- Add optional local text recognition for scans. Mark uncertain passages and let readers correct them before analysis.
+- Highlight low-confidence words from scans so readers can check them against the original.
 - Explore additional languages with fluent reviewers and separate test cases for dates and currencies.
 
 These are planned experiments. No personal documents are needed for testing.

@@ -1,7 +1,7 @@
 <p align="center"><img src="public/logo.svg" width="72" alt=""></p>
 <h1 align="center">ClearCue</h1>
 <p align="center">Find the deadline, the amount and the next step in a complicated letter.</p>
-<p align="center"><a href="https://afs405.github.io/-ClearCue/"><strong>Try the live reader</strong></a> · <a href="https://github.com/afs405/-ClearCue/archive/refs/heads/main.zip">Download for desktop</a> · <a href="ROADMAP.md">Roadmap</a></p>
+<p align="center"><a href="https://afs405.github.io/-ClearCue/"><strong>Open the free reader</strong></a> · <a href="https://github.com/afs405/-ClearCue/archive/refs/heads/main.zip">Download for desktop</a> · <a href="ROADMAP.md">Roadmap</a></p>
 
 ![ClearCue in light mode with text entry, file upload and reading controls](docs/reader.png)
 
@@ -19,12 +19,34 @@
 
 ![Dark mode showing the fictional permit letter alongside the summary and actions](docs/compare.png)
 
+## Install for free
+
+Open [ClearCue](https://afs405.github.io/-ClearCue/) in your browser and wait for **Ready offline** below the editor. The first visit downloads the reader and English recognition tools. No account, API key or subscription is needed for the web app.
+
+- **Android, Chrome or Edge on a computer** — Select **Install ClearCue** below the editor and follow the prompt.
+- **iPhone or iPad** — Open the site in Safari, tap **Share → Add to Home Screen**, then **Add**.
+
+Open the installed app once while connected. Wait for **Ready offline** before disconnecting. If your browser clears site data, reconnect to prepare the offline files again.
+
+## Read a letter
+
+Choose **Upload file** for a PDF, JPG, PNG or TXT file. For a printed letter, select **Scan → Open camera**, allow camera access, then **Take photo → Read page**. You can also choose a saved photo. Use good light, keep the page upright and include every corner.
+
+Check the extracted text before selecting **Simplify document**. Recognition can confuse numbers and miss handwriting or text in pictures. The reader accepts up to 10 MB and 100,000 characters. Use unlocked PDFs of up to 100 pages, including at most ten image-only pages. Split longer scans into smaller files.
+
+## Adjust the reader
+
+Open **Aa** for text size, font, colour tint, spacing, contrast and speed. The ruler follows the pointer or a tap. Move it with Alt + Up or Alt + Down. Turn off high contrast to use colour tints.
+
+Select **Read aloud** to hear the summary with a local English voice. Devices that report word positions highlight each word. Others show the current phrase. **Follow words silently** highlights at your chosen speed without a voice. Press Escape or Stop to finish.
+
 ## Pick a reading mode
 
-| | Browser demo | Desktop local | Desktop AI |
+| | Web app | Desktop local | Desktop AI |
 | --- | --- | --- | --- |
 | Paste text or open TXT | Yes | Yes | Yes |
-| Read text-based PDFs | — | Yes | Yes |
+| Read text-based PDFs | Yes | Yes | Yes |
+| Scan printed English | Yes | Yes | Yes |
 | How it works | Rules in JavaScript | Rules in Python | OpenAI Responses API |
 | Questions | Matching passages | Matching passages | Generated answers |
 | API key | No | No | Required |
@@ -44,7 +66,7 @@ python launch.py
 
 On Windows, you can also double-click **Start ClearCue.cmd**. Keep its window open while you read. Close the window to stop the local server. On macOS or Linux, use python3 if needed.
 
-The desktop app accepts up to 100,000 characters. Files must be 10 MB or smaller. Use unlocked PDFs with up to 100 pages. Scanned images need text recognition first. Review the extracted text, especially for pages with columns, tables or images.
+The desktop server includes a Python fallback for text-based PDFs. Check the extracted wording before continuing, especially on pages with tables or columns.
 
 ### Optional AI
 
@@ -60,7 +82,7 @@ The server also accepts OPENAI_API_KEY from the environment. OPENAI_MODEL overri
 
 ### Privacy
 
-The demo processes documents in the browser. Desktop local mode sends text only to the loopback server on your computer. ClearCue saves reading preferences in the browser and does not keep a document history. Notes you download remain on your device.
+The web app processes documents in your browser. It caches the app and scanner files for offline use. [PDF.js and Tesseract.js](public/vendor/README.md) run on your device. A photo taken inside the app is held in memory for recognition. Your phone may save its own copy if you use a system camera app. Desktop local mode sends text only to the loopback server on your computer. ClearCue saves reading preferences in the browser and does not keep a document history. Notes you download remain on your device.
 
 In AI mode the app sends the extracted text to OpenAI for each summary and again with each question. Requests set store to false. This does not guarantee zero provider retention. Only use documents you have permission to share. Keep the local server off public networks.
 
@@ -76,12 +98,13 @@ The interface uses HTML, CSS and browser JavaScript. The desktop server uses Pyt
 | [model.py](model.py) | Optional structured AI requests |
 | [build_demo.py](build_demo.py) | Generates the Pages entry point from the shared HTML |
 
-After editing public/index.html, run python build_demo.py. Open the generated index.html to preview the static demo. Run the checks with Python and Node.js 22.
+After changing public assets, the manifest or the service worker, run python build_demo.py. This updates the Pages entry point and offline cache version. For a local preview run python -m http.server 8080 --bind 127.0.0.1 from the repository folder and open http://127.0.0.1:8080/. Opening index.html directly disables scanning and offline installation. Run the checks with Python and Node.js 22.
 
 ~~~sh
 python -m unittest -v
 python build_demo.py --check
 node test_offline.cjs
+node test_install.cjs
 ~~~
 
 [GitHub Actions](https://github.com/afs405/-ClearCue/actions/workflows/checks.yml) runs these checks on pushes and pull requests. The AI tests simulate responses and require no API key.
