@@ -1,0 +1,18 @@
+#camera {width:min(92vw,630px);max-height:92dvh;overflow:auto}
+#live,#still {width:100%;max-height:52dvh;object-fit:contain;border-radius:12px;background:#071d19}
+.camTools {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.camTools button {min-height:44px}
+#proof {font-size:calc(15px * var(--scale));color:var(--ink);background:var(--soft);padding:10px 14px;border-radius:10px}
+#notice {overflow-wrap:anywhere}
+#editor:has(#drop:not([hidden])) .foot {display:none}
+#editor:has(#drop:not([hidden])) #proof {display:none}
+#drop {height:auto;min-height:175px}
+@media(max-width:520px){
+ .tabs{display:grid;grid-template-columns:auto auto auto auto;gap:0}
+ .tabs button,#sample{font-size:clamp(12px,3vw,15px);justify-content:center}
+ .camTools button{padding:10px}
+}
+@media(max-width:360px){
+ .tabs{grid-template-columns:1fr 1fr}
+ .tabs button,#sample{font-size:14px}
+}

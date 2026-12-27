@@ -1,0 +1,3 @@
+public/vendor/** -text
+*.png binary
+*.gz binary

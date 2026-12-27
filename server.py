@@ -126,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; frame-ancestors 'none'; object-src 'none'; "
+                         "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; "
+                         "img-src 'self' data: blob:; font-src 'self' data: blob:; "
                          "base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'")
         self.end_headers()
         self.wfile.write(body)
@@ -157,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
         file = (PUBLIC / (unquote(path).lstrip("/") or "index.html")).resolve()
         if not file.is_relative_to(PUBLIC.resolve()) or not file.is_file():
             raise Problem("File not found.", 404)
-        mime = {".js": "text/javascript", ".css": "text/css"}.get(file.suffix)
+        mime = {".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm", ".css": "text/css"}.get(file.suffix)
         self.reply(200, file.read_bytes(), mime or mimetypes.guess_type(file.name)[0] or "application/octet-stream")
 
     def do_GET(self):
